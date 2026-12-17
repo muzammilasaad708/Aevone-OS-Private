@@ -6,3 +6,16 @@
 __pycache__/
 node_modules/
 .DS_Store
+# AEVONE local OSM data
+data/osm/
+# Local development backups
+.directory_bridge_backup/
+.directory_ui_v2_backup/
+.directory_v31_backup_20261201_140012/
+.directory_v32_backup_20261202_002137/
+.directory_v3_backup_20261201_121936/
+tools/directory_offline.py.backup
+web/app.js.before-directory-fix.bak
+# Empty accidental files
+/leadResearch.render()+renderDirectory()
+/renderDirectory()

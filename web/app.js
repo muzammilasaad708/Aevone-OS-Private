@@ -1,3 +1,4 @@
+import {loadDirectory,renderDirectory,directoryEvent,directoryClick} from './directory.mjs';
 import {SupabaseApi,ApiError} from './supabase-rest.mjs';
 import {BrainWorkspace} from './brain.mjs';
 import {LeadWorkspace} from './lead.mjs';
@@ -25,7 +26,7 @@ function render(){
  if(!validateConfig(config))return renderUnconfigured();
  if(!state.initialized)return root.innerHTML='<div class="loading-page"><div class="spinner"></div><p>Establishing secure connection…</p></div>';
  if(!isLive())return renderAuth();
- const main=({Dashboard:renderDashboard,Profile:renderProfile,'AI Brain':()=>brain.render(),'Lead Generation':()=>leadResearch.render(),'Verified Leads':renderLeads,'Unverified Leads':renderLeads,Connectors:renderConnectors,Team:renderTeam,Settings:renderSettings})[state.page];
+ const main=({Dashboard:renderDashboard,Profile:renderProfile,'AI Brain':()=>brain.render(),'Lead Generation':()=>leadResearch.render(),'Global Business Directory':()=>renderDirectory(),'Verified Leads':renderLeads,'Unverified Leads':renderLeads,Connectors:renderConnectors,Team:renderTeam,Settings:renderSettings})[state.page];
  root.innerHTML=`<div class="shell"><aside class="sidebar">
    <div class="brand"><div class="brandicon">A<span>✦</span></div><div><h1>AEVONE <small>OS</small></h1><p>PERSONAL AGENCY WORKSPACE</p></div></div>
    <div class="workspacelabel"><span class="green-dot"></span> PRIVATE WORKSPACE <span class="tiny-sup">v2.0</span></div>
@@ -40,7 +41,7 @@ function render(){
 }
 let researchPollBusy=false;
 async function pollResearch(){
- if(researchPollBusy || !isLive() || state.page!=='Lead Generation' || !leadResearch.api || document.hidden) return;
+ if(researchPollBusy || !isLive() || !['Lead Generation','Global Business Directory'].includes(state.page) || !leadResearch.api || document.hidden) return;
  if(!leadResearch.jobs.some(j=>j.status==='queued'||j.status==='running')) return;
  researchPollBusy=true;
  try{
@@ -163,7 +164,7 @@ async function openLead(id){const lead=state.leads.find(x=>x.id===id);if(!lead)r
  try{const [e,c]=await Promise.all([api.table('aevone_lead_evidence',{select:'*',query:`lead_id=eq.${encodeURIComponent(id)}&order=created_at.desc`}),api.table('aevone_lead_contacts',{select:'*',query:`lead_id=eq.${encodeURIComponent(id)}&order=created_at.desc`})]);
  if(state.selected?.id===id){state.evidence=e;state.contacts=c;render();}}
  catch(err){alert(`Couldn't load evidence: ${err.message}`,'error');}}
-async function navigate(page){state.page=page;state.filter='';state.selected=null;clearAlert();render();if(page==='Connectors'){await loadVault();brain.api=api;brain.userId=state.user.id;try{await brain.refreshStatus(false);}catch{}}if(page==='Team')await loadTeam();if(page==='AI Brain')await brain.load(api,state.user?.id,render);if(page==='Lead Generation'){try{await leadResearch.load(api,state.user.id);}catch(e){alert(e.message,'error');}}render();}
+async function navigate(page){state.page=page;state.filter='';state.selected=null;clearAlert();render();if(page==='Connectors'){await loadVault();brain.api=api;brain.userId=state.user.id;try{await brain.refreshStatus(false);}catch{}}if(page==='Team')await loadTeam();if(page==='AI Brain')await brain.load(api,state.user?.id,render);if(['Lead Generation','Global Business Directory'].includes(page)){try{await leadResearch.load(api,state.user.id);if(page==='Global Business Directory')await loadDirectory();}catch(e){alert(e.message,'error');}}render();}
 async function initialize(){
  if(!validateConfig(config)){state.initialized=true;render();return;}
  try{api=new SupabaseApi(config);
@@ -182,6 +183,7 @@ async function initialize(){
 }
 root.addEventListener('click',async event=>{
  const button=event.target.closest('button');if(!button)return;
+ if(button.id==='gd-discover'||button.id==='gd-export'){await directoryClick(button,render);return;}
  const go=button.dataset.go, action=button.dataset.act, lead=button.dataset.lead;
  if(go){await navigate(go);return;}
  if(button.dataset.brainAction){await brain.onClick(button);return;}
@@ -210,6 +212,7 @@ root.addEventListener('click',async event=>{
  }catch(error){alert(error.message,'error');}
 });
 root.addEventListener('change',async event=>{
+ if(directoryEvent(event,render))return;
  if(event.target.matches('[data-research-filter]')){
   const form=event.target.closest('#research-form');
   if(form){
@@ -225,6 +228,7 @@ root.addEventListener('change',async event=>{
  else if(event.target.id==='brain-model'){brain.model=event.target.value;}
 });
 root.addEventListener('input',event=>{
+ if(directoryEvent(event,render))return;
  if(event.target.matches('#research-form textarea[name=query]')){leadResearch.draft=event.target.value;return;}
  if(event.target.matches('#research-form [data-research-filter]')){
   if(event.target.tagName==='INPUT')leadResearch.filters[event.target.name]=event.target.value;
