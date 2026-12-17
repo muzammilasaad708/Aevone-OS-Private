@@ -1,0 +1,31 @@
+/* AEVONE OS v1 brand-only override. Existing layouts and data components preserved. */
+:root { --bg:#000000; --sidebar:#0c0b0b; --main:#101010; --panel:#171514; --panel2:#211b19; --hover:#29221e; --line:#3b2f2f; --text:#ffffff; --muted:#c2bcb5; --sub:#938b83; --gold:#c9a84c; --gold-dim:#b89b53; }
+body,.workspace { background:var(--main); }
+.sidebar { background:var(--sidebar); border-right-color:var(--line); }
+.topbar,.navdivider,.sidebarbottom { border-color:var(--line); }
+.navbutton.selected { background:#2b231c; color:#e8c86d; }
+.navbutton:hover { background:#241e1b; }
+.brand h1,.pagehead h2,.panelhead h3,.authleft h2,.authcard h2,.brain-header h2,.placehold h3 { font-family:'Playfair Display',Georgia,serif; }
+.brandicon,.monogram { border-color:#66502c; background:#151210; }
+.brandicon:has(img),.monogram:has(img) { overflow:hidden; }
+.aevone-brand-logo { width:100%;height:100%;object-fit:contain;padding:3px; }
+.primary { background:#c9a84c; color:#101010; }
+.primary:hover { background:#d6b963; }
+.metric,.panel { border-color:#3b3029; }
+/* Ornamental divider asset is opt-in: the original SVG is required. */
+.pagehead::after,.panelhead::after { content:'';display:none; }
+.pagehead { position:relative; }
+.pagehead::after { display:block;position:absolute;left:0;right:0;bottom:-13px;height:8px;background:url('./assets/aevone-divider.svg') center / contain no-repeat;pointer-events:none; }
+.authleft { background:radial-gradient(circle at 60% 45%,#292018,#151210 42%,#090909 90%);border-right-color:#3b2f2f; }
+.authright { background:#101010; }
+.authcard input:focus,.fieldgrid input:focus,.stackform input:focus { border-color:var(--gold); }
+.aevone-intro { position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#050505;color:white;opacity:1;transition:opacity .25s ease; }
+.aevone-intro-out { opacity:0;pointer-events:none; }
+.aevone-intro-inner { text-align:center;position:relative;padding:30px 36px;overflow:hidden; }
+.aevone-intro-logo { width:108px;height:108px;object-fit:contain;display:block;margin:0 auto 12px;animation:aevone-reveal .7s ease-out both; }
+.aevone-intro-wordmark { font-family:'Playfair Display',Georgia,serif;font-size:clamp(34px,6vw,66px);letter-spacing:.14em;animation:aevone-reveal .7s ease-out both; }
+.aevone-intro-sub { color:#c9a84c;letter-spacing:.24em;font-size:10px;margin-top:12px; }
+.aevone-intro-sweep { position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#c9a84c17 50%,transparent 65%);transform:translateX(-130%);animation:aevone-sweep 1.6s .2s ease-in-out both; }
+@keyframes aevone-reveal { from { opacity:0;transform:translateY(12px); } to { opacity:1;transform:translateY(0); } }
+@keyframes aevone-sweep { to { transform:translateX(130%); } }
+@media(prefers-reduced-motion:reduce) { .aevone-intro-logo,.aevone-intro-wordmark,.aevone-intro-sweep { animation:none; } .aevone-intro { transition:none; } }

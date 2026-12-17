@@ -21,7 +21,7 @@ export const providerNames = Object.freeze({
 export const navGroups = Object.freeze([
   [{name:'Dashboard',icon:'◫'},{name:'Profile',icon:'◉'},{name:'AI Brain',icon:'✦'},
    {name:'Lead Generation',icon:'⌕'},{name:'Verified Leads',icon:'✓'},{name:'Unverified Leads',icon:'◌'},
-   {name:'Messages',icon:'✉'},{name:'Freelance Platforms',icon:'▣'}],
+   {name:'Messages',icon:'✉'},{name:'Freelance Platforms',icon:'▣'},{name:'Global Business Directory',icon:'▣'}],
   [{name:'Packages',icon:'▤'},{name:'Brand Audit',icon:'✧'},{name:'Sales',icon:'↗'},
    {name:'Finance',icon:'◈'},{name:'HR',icon:'♧'},{name:'Connectors',icon:'⛓'},{name:'Team',icon:'♧'}],
 ]);

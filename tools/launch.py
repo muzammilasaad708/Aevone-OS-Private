@@ -1,5 +1,7 @@
 """Start the AEVONE OS static frontend only after localhost listener is ready."""
 import functools
+import json
+from directory_engine import discover
 import http.server
 import sys
 import subprocess
@@ -10,6 +12,19 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
 
 class SafeHandler(http.server.SimpleHTTPRequestHandler):
+    def do_POST(self):
+        if self.path != '/api/directory/discover':
+            self.send_error(404); return
+        if self.headers.get('Host') not in ('localhost:4173','127.0.0.1:4173') or self.headers.get('Origin') not in ('http://localhost:4173','http://127.0.0.1:4173') or self.headers.get_content_type() != 'application/json':
+            self.send_error(403); return
+        try:
+            n=int(self.headers.get('Content-Length','0'))
+            if not 0<n<=8192: raise ValueError('Invalid request size')
+            result={'rows':discover(json.loads(self.rfile.read(n)))}; status=200
+        except ValueError as e: result={'error':str(e)}; status=400
+        except Exception: result={'error':'OpenStreetMap temporarily unavailable or timed out. Retry later.'}; status=502
+        body=json.dumps(result).encode(); self.send_response(status); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body)
+
     def end_headers(self):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
