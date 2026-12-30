@@ -1,4 +1,4 @@
-import {loadDirectory,renderDirectory,directoryEvent,directoryClick,configureDirectoryCRM} from './directory.mjs';
+import {loadDirectory,renderDirectory,directoryEvent,directoryClick,configureDirectoryCRM,loadDirectoryCRM} from './directory.mjs';
 import {SupabaseApi,ApiError} from './supabase-rest.mjs';
 import {BrainWorkspace} from './brain.mjs';
 import {LeadWorkspace} from './lead.mjs';
@@ -164,7 +164,7 @@ async function openLead(id){const lead=state.leads.find(x=>x.id===id);if(!lead)r
  try{const [e,c]=await Promise.all([api.table('aevone_lead_evidence',{select:'*',query:`lead_id=eq.${encodeURIComponent(id)}&order=created_at.desc`}),api.table('aevone_lead_contacts',{select:'*',query:`lead_id=eq.${encodeURIComponent(id)}&order=created_at.desc`})]);
  if(state.selected?.id===id){state.evidence=e;state.contacts=c;render();}}
  catch(err){alert(`Couldn't load evidence: ${err.message}`,'error');}}
-async function navigate(page){state.page=page;state.filter='';state.selected=null;clearAlert();render();if(page==='Connectors'){await loadVault();brain.api=api;brain.userId=state.user.id;try{await brain.refreshStatus(false);}catch{}}if(page==='Team')await loadTeam();if(page==='AI Brain')await brain.load(api,state.user?.id,render);if(['Lead Generation','Global Business Directory'].includes(page)){try{await leadResearch.load(api,state.user.id);if(page==='Global Business Directory'){configureDirectoryCRM(api,loadLeads);await loadDirectory();}}catch(e){alert(e.message,'error');}}render();}
+async function navigate(page){state.page=page;state.filter='';state.selected=null;clearAlert();render();if(page==='Connectors'){await loadVault();brain.api=api;brain.userId=state.user.id;try{await brain.refreshStatus(false);}catch{}}if(page==='Team')await loadTeam();if(page==='AI Brain')await brain.load(api,state.user?.id,render);if(['Lead Generation','Global Business Directory'].includes(page)){try{await leadResearch.load(api,state.user.id);if(page==='Global Business Directory'){configureDirectoryCRM(api,loadLeads);await loadDirectory();await loadDirectoryCRM();}}catch(e){alert(e.message,'error');}}render();}
 async function initialize(){
  if(!validateConfig(config)){state.initialized=true;render();return;}
  try{api=new SupabaseApi(config);
