@@ -1,4 +1,4 @@
-import {loadDirectory,renderDirectory,directoryEvent,directoryClick} from './directory.mjs';
+import {loadDirectory,renderDirectory,directoryEvent,directoryClick,configureDirectoryCRM,loadDirectoryCRM} from './directory.mjs';
 import {SupabaseApi,ApiError} from './supabase-rest.mjs';
 import {BrainWorkspace} from './brain.mjs';
 import {LeadWorkspace} from './lead.mjs';
@@ -156,7 +156,7 @@ async function getAccount(){
  const profiles=await api.table('aevone_profiles',{select:'user_id,full_name,phone,job_title',query:`user_id=eq.${encodeURIComponent(user.id)}&limit=1`});
  state.profile=profiles?.[0]||null;
 }
-async function loadLeads(){state.leads=await api.table('aevone_leads',{select:'id,name,city,country,website,status,stage,source_name,source_url,notes,created_at,created_by,verified_at',query:'order=created_at.desc&limit=300'});}
+async function loadLeads(){state.leads=await api.table('aevone_leads',{select:'id,name,city,country,website,email,phone,socials,directory_source_id,status,stage,source_name,source_url,notes,created_at,created_by,verified_at',query:'order=created_at.desc&limit=300'});}
 async function loadVault(){if(!isOwner())return;try{state.vault=await api.invoke('aevone-vault');}catch(error){state.vault={items:[],vault_ready:false};alert('API vault is not available yet. Deploy the vault Edge Function and configure its encryption secret.','warning');}}
 async function loadTeam(){if(!isOwner())return;try{const result=await api.invoke('aevone-team');state.team=result?.members||[];}catch{state.team=[];alert('Team Edge Function is not available yet. Deploy it from the package.','warning');}}
 async function openLead(id){const lead=state.leads.find(x=>x.id===id);if(!lead)return;
@@ -164,7 +164,7 @@ async function openLead(id){const lead=state.leads.find(x=>x.id===id);if(!lead)r
  try{const [e,c]=await Promise.all([api.table('aevone_lead_evidence',{select:'*',query:`lead_id=eq.${encodeURIComponent(id)}&order=created_at.desc`}),api.table('aevone_lead_contacts',{select:'*',query:`lead_id=eq.${encodeURIComponent(id)}&order=created_at.desc`})]);
  if(state.selected?.id===id){state.evidence=e;state.contacts=c;render();}}
  catch(err){alert(`Couldn't load evidence: ${err.message}`,'error');}}
-async function navigate(page){state.page=page;state.filter='';state.selected=null;clearAlert();render();if(page==='Connectors'){await loadVault();brain.api=api;brain.userId=state.user.id;try{await brain.refreshStatus(false);}catch{}}if(page==='Team')await loadTeam();if(page==='AI Brain')await brain.load(api,state.user?.id,render);if(['Lead Generation','Global Business Directory'].includes(page)){try{await leadResearch.load(api,state.user.id);if(page==='Global Business Directory')await loadDirectory();}catch(e){alert(e.message,'error');}}render();}
+async function navigate(page){state.page=page;state.filter='';state.selected=null;clearAlert();render();if(page==='Connectors'){await loadVault();brain.api=api;brain.userId=state.user.id;try{await brain.refreshStatus(false);}catch{}}if(page==='Team')await loadTeam();if(page==='AI Brain')await brain.load(api,state.user?.id,render);if(['Lead Generation','Global Business Directory'].includes(page)){try{await leadResearch.load(api,state.user.id);if(page==='Global Business Directory'){configureDirectoryCRM(api,loadLeads);await loadDirectory();await loadDirectoryCRM();}}catch(e){alert(e.message,'error');}}render();}
 async function initialize(){
  if(!validateConfig(config)){state.initialized=true;render();return;}
  try{api=new SupabaseApi(config);
@@ -183,7 +183,7 @@ async function initialize(){
 }
 root.addEventListener('click',async event=>{
  const button=event.target.closest('button');if(!button)return;
- if(button.id==='gd-discover'||button.id==='gd-export'){await directoryClick(button,render);return;}
+ if(['gd-discover','gd-export','gd-save-selected','gd-save-all'].includes(button.id)){await directoryClick(button,render);return;}
  const go=button.dataset.go, action=button.dataset.act, lead=button.dataset.lead;
  if(go){await navigate(go);return;}
  if(button.dataset.brainAction){await brain.onClick(button);return;}
